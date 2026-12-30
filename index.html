@@ -114,6 +114,12 @@
       display: inline-flex;
       align-items: baseline;
     }
+    .rep {
+      display: inline-block;
+      border-top: 1.5px solid currentColor;
+      line-height: 0.95;
+      padding-top: 1px;
+    }
     .frac {
       display: inline-flex;
       flex-direction: column;
@@ -128,6 +134,8 @@
     .frac .num { padding: 0 4px 2px; border-bottom: 1.5px solid currentColor; }
     .frac .den { padding: 2px 4px 0; }
     sup {
+      direction: ltr;
+      unicode-bidi: isolate;
       font-size: 0.68em;
       line-height: 1;
       vertical-align: super;
@@ -201,14 +209,17 @@
     const digits = "٠١٢٣٤٥٦٧٨٩";
     const ar = (v) => String(v).replace(/\d/g, (d) => digits[d]);
     const dec = (s) => `<span class="dec-ltr">${ar(s).replace(/\./g, "٫")}</span>`;
+    const repDec = (prefix, repDigit) =>
+      `<span class="dec-ltr">${ar(prefix).replace(/\./g, "٫")}<span class="rep">${ar(repDigit)}</span></span>`;
     const frac = (n, d) => `<span class="frac"><span class="num">${ar(n)}</span><span class="den">${ar(d)}</span></span>`;
-    const mixed = (w, n, d) => `<span class="math">${ar(w)}${frac(n, d)}</span>`;
-    const sci = (coef, exp) => `<span class="math">${dec(coef)} × ${ar(10)}<sup>${ar(exp)}</sup></span>`;
+    const mixed = (w, n, d) => `<span class="math">${frac(n, d)}${ar(w)}</span>`;
+    const expSup = (v) => `<sup>${String(v).replace("−", "-")}</sup>`;
+    const sci = (coef, exp) => `<span class="math">${dec(coef)} × ${ar(10)}${expSup(exp)}</span>`;
 
     const questions = [
       {
         tag: "الكسور العشرية والاعتيادية",
-        prompt: `ما ناتج: ${dec("0.6")}̅ + ${frac(1, 4)}`,
+        prompt: `ما ناتج: ${repDec("0.", "6")} + ${frac(1, 4)}`,
         options: [
           { k: "أ", html: frac(9, 20) },
           { k: "ب", html: frac(17, 20) },
@@ -244,7 +255,7 @@
       },
       {
         tag: "الأسس والقسمة",
-        prompt: `ما ناتج: (${frac(1, 2)})<sup>−3</sup> ÷ ${frac(2, 3)}`,
+        prompt: `ما ناتج: (${frac(1, 2)})${expSup("-3")} ÷ ${frac(2, 3)}`,
         options: [
           { k: "أ", html: frac(3, 16) },
           { k: "ب", html: ar(12) },
@@ -268,7 +279,7 @@
       },
       {
         tag: "الصيغة العلمية",
-        prompt: `ما ناتج: (${dec("3.6")} × ${ar(10)}<sup>4</sup>) ÷ ${frac(3, 5)} بالصيغة العلمية`,
+        prompt: `ما ناتج: (${dec("3.6")} × ${ar(10)}${expSup("4")}) ÷ ${frac(3, 5)} بالصيغة العلمية`,
         options: [
           { k: "أ", html: sci("2.16", "4") },
           { k: "ب", html: sci("6", "4") },
@@ -280,7 +291,7 @@
       },
       {
         tag: "الأسس والكسور العشرية",
-        prompt: `ما ناتج: ${ar(2)}<sup>−2</sup> + ${dec("0.75")}`,
+        prompt: `ما ناتج: ${ar(2)}${expSup("-2")} + ${dec("0.75")}`,
         options: [
           { k: "أ", html: ar(1) },
           { k: "ب", html: `−${dec("3.25")}` },
@@ -292,7 +303,7 @@
       },
       {
         tag: "الترتيب والمقارنة",
-        prompt: `إذا كان أ = ${dec("0.3")}̅ ، ب = ${frac(3, 10)} ، جـ = ${dec("0.3")} × ${dec("0.1")} ، فما الترتيب من الأصغر إلى الأكبر؟`,
+        prompt: `إذا كان أ = ${repDec("0.", "3")} ، ب = ${frac(3, 10)} ، جـ = ${dec("0.3")} × ${dec("0.1")} ، فما الترتيب من الأصغر إلى الأكبر؟`,
         options: [
           { k: "أ", html: "أ ، ب ، جـ" },
           { k: "ب", html: "ب ، جـ ، أ" },
@@ -304,7 +315,7 @@
       },
       {
         tag: "العمليات على الكسور",
-        prompt: `ما ناتج: ${mixed(1, 1, 2)} × (${mixed(3, 1, 3)} − ${dec("0.3")}̅)`,
+        prompt: `ما ناتج: ${mixed(1, 1, 2)} × (${mixed(3, 1, 3)} − ${repDec("0.", "3")})`,
         options: [
           { k: "أ", html: ar(4) },
           { k: "ب", html: mixed(4, 1, 2) },
@@ -316,7 +327,7 @@
       },
       {
         tag: "الأسس",
-        prompt: `ما ناتج: (−${frac(1, 2)})<sup>4</sup> × ${ar(8)}`,
+        prompt: `ما ناتج: (−${frac(1, 2)})${expSup("4")} × ${ar(8)}`,
         options: [
           { k: "أ", html: `−${frac(1, 2)}` },
           { k: "ب", html: `−${ar(16)}` },
@@ -328,7 +339,7 @@
       },
       {
         tag: "التعويض الجبري",
-        prompt: `إذا كان س = −${frac(3, 4)} ، ص = ${frac(1, 8)} ، فما قيمة: س ÷ ص + س² ؟`,
+        prompt: `إذا كان س = −${frac(3, 4)} ، ص = ${frac(1, 8)} ، فما قيمة: س ÷ ص + س<span class="math">${expSup("2")}</span> ؟`,
         options: [
           { k: "أ", html: `−${mixed(5, 7, 16)}` },
           { k: "ب", html: `−${mixed(6, 9, 16)}` },
@@ -354,9 +365,9 @@
         tag: "الصيغة العلمية",
         prompt: `ما ناتج ${dec("0.00045")} × ${ar(2000)} بالصيغة العلمية`,
         options: [
-          { k: "أ", html: sci("9", "−1") },
+          { k: "أ", html: sci("9", "-1") },
           { k: "ب", html: sci("9", "1") },
-          { k: "ج", html: sci("9", "−2") },
+          { k: "ج", html: sci("9", "-2") },
           { k: "د", html: sci("9", "0") }
         ],
         ans: "أ",
@@ -367,9 +378,9 @@
         prompt: "أي الأعداد الآتية هو الأكبر؟",
         options: [
           { k: "أ", html: mixed(1, 2, 5) },
-          { k: "ب", html: `${dec("1.4")}̅` },
+          { k: "ب", html: repDec("1.", "4") },
           { k: "ج", html: dec("1.45") },
-          { k: "د", html: `<span class="math">(${frac(2, 3)})<sup>−1</sup></span>` }
+          { k: "د", html: `<span class="math">(${frac(2, 3)})${expSup("-1")}</span>` }
         ],
         ans: "د",
         exp: "(٢/٣)⁻¹ = ٣/٢ = ١٫٥ وهو الأكبر."
