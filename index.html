@@ -213,7 +213,7 @@
       `<span class="dec-ltr">${ar(prefix).replace(/\./g, "٫")}<span class="rep">${ar(repDigit)}</span></span>`;
     const frac = (n, d) => `<span class="frac"><span class="num">${ar(n)}</span><span class="den">${ar(d)}</span></span>`;
     const mixed = (w, n, d) => `<span class="math">${frac(n, d)}${ar(w)}</span>`;
-    const expSup = (v) => `<sup>${String(v).replace("−", "-")}</sup>`;
+    const expSup = (v) => `<sup><span class="dec-ltr">${ar(String(v).replace("-", "−"))}</span></sup>`;
     const sci = (coef, exp) => `<span class="math">${dec(coef)} × ${ar(10)}${expSup(exp)}</span>`;
 
     const questions = [
