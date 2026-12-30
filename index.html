@@ -136,12 +136,20 @@
     sup {
       direction: ltr;
       unicode-bidi: isolate;
+      display: inline-flex;
+      align-items: baseline;
       font-size: 0.68em;
       line-height: 1;
       vertical-align: super;
       position: relative;
       top: -0.4em;
       margin-inline-start: 1px;
+    }
+    .exp-sign,
+    .exp-num {
+      display: inline-block;
+      direction: ltr;
+      unicode-bidi: isolate;
     }
     .fb {
       margin-top: 12px;
@@ -213,7 +221,13 @@
       `<span class="dec-ltr">${ar(prefix).replace(/\./g, "٫")}<span class="rep">${ar(repDigit)}</span></span>`;
     const frac = (n, d) => `<span class="frac"><span class="num">${ar(n)}</span><span class="den">${ar(d)}</span></span>`;
     const mixed = (w, n, d) => `<span class="math">${frac(n, d)}${ar(w)}</span>`;
-    const expSup = (v) => `<sup><span class="dec-ltr">${ar(String(v).replace("-", "−"))}</span></sup>`;
+    const expSup = (v) => {
+      const raw = String(v).trim();
+      const isNeg = raw.startsWith("-") || raw.startsWith("−");
+      const num = ar(raw.replace(/^[-−]/, ""));
+      const sign = isNeg ? `<span class="exp-sign">−</span>` : "";
+      return `<sup>${sign}<span class="exp-num">${num}</span></sup>`;
+    };
     const sci = (coef, exp) => `<span class="math">${dec(coef)} × ${ar(10)}${expSup(exp)}</span>`;
 
     const questions = [
